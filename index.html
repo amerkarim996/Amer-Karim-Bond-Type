@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Bond Type</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Bond Type</h1>
+  <p>نوع الرابطة من فرق الكهروسلبية، وصيغة المركب الأيوني واسمه، والقوى بين الجزيئات</p>
+</header>
+<main>
+<section>
+  <h2>1) عنصرين: نوع الرابطة</h2>
+  <div class="grid">
+    <div><label for="e1">العنصر الأول</label><input id="e1" value="Na"></div>
+    <div><label for="e2">العنصر التاني</label><input id="e2" value="Cl"></div>
+  </div>
+  <p class="hint">القاعدة: فرق أقل من 0.4 تساهمية غير قطبية، ومن 0.4 لأقل من 1.8 تساهمية قطبية، و1.8 أو أكثر أيونية.</p>
+  <p style="margin-top:12px"><button onclick="runBond()">اعرف النوع</button></p>
+  <div id="bout"></div>
+</section>
+
+<section>
+  <h2>2) إلكترونات التكافؤ</h2>
+  <div class="grid"><div><label for="el">العنصر</label><input id="el" value="O"></div></div>
+  <p style="margin-top:12px"><button onclick="runValence()">اعرض</button></p>
+  <div id="vout"></div>
+</section>
+
+<section>
+  <h2>3) أيونين: الصيغة والاسم</h2>
+  <div class="grid">
+    <div><label for="i1">الأيون الأول</label><input id="i1" value="Al"></div>
+    <div><label for="i2">الأيون التاني</label><input id="i2" value="O"></div>
+  </div>
+  <p class="hint">اكتب رموز العناصر زي Al و O. الصيغة بتتكتب بالمقص عشان الشحنات تتساوى.</p>
+  <p style="margin-top:12px"><button onclick="runFormula()">اعرض الصيغة</button></p>
+  <div id="fout"></div>
+</section>
+
+<section>
+  <h2>4) القوى بين الجزيئات ودرجة الغليان</h2>
+  <div class="grid"><div><label for="sub">الصيغة</label><input id="sub" value="H2O"></div></div>
+  <p style="margin-top:12px"><button onclick="runForce()">اعرض القوة</button></p>
+  <div id="qout"></div>
+  <div class="grid" style="margin-top:14px"><div><label for="order">ترتيب مواد (مفصولة بفاصلة)</label><input id="order" value="H2O, CH4, HCl, I2"></div></div>
+  <p style="margin-top:10px"><button onclick="runOrder()">رتّب حسب الغليان</button></p>
+  <div id="oout"></div>
+</section>
+<footer>Amer Karim · نوع الرابطة · كل رقم من lib.js نفسه اللي الاختبارات بتشتغل عليه</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function val(id){return document.getElementById(id).value;}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function row(t,v){return '<tr><th>'+t+'</th><td class="num">'+v+'</td></tr>';}
+
+function runBond(){
+  try{
+    var b=BondType.bondType(val('e1'),val('e2'));
+    document.getElementById('bout').innerHTML='<table>'+
+      row('الكهروسلبية', b.a+' = '+BondType.electronegativity(b.a)+' , '+b.b+' = '+BondType.electronegativity(b.b))+
+      row('فرق الكهروسلبية', b.difference.toFixed(2))+
+      row('الأكثر سالبية', b.moreNegative)+
+      '</table><div class="big">'+b.typeAr+' <span class="ltr">('+b.type+')</span></div>';
+  }catch(e){fail('bout',e);}
+}
+
+function runValence(){
+  try{
+    var n=BondType.valenceElectrons(val('el'));
+    document.getElementById('vout').innerHTML='<div class="big">إلكترونات التكافؤ = <span class="ltr">'+n+'</span></div>';
+  }catch(e){fail('vout',e);}
+}
+
+function runFormula(){
+  try{
+    var f=BondType.ionicFormula(val('i1'),val('i2'));
+    document.getElementById('fout').innerHTML='<table>'+
+      row('الصيغة', f.formula)+
+      row('عدد ذرات الفلز', f.metalCount)+
+      row('عدد ذرات اللافلز', f.nonmetalCount)+
+      '</table><div class="big">'+BondType.compoundName(val('i1'),val('i2'))+'</div>';
+  }catch(e){fail('fout',e);}
+}
+
+function runForce(){
+  try{
+    var s=BondType.forces(val('sub'));
+    document.getElementById('qout').innerHTML='<table>'+
+      row('المادة', s.name)+
+      row('أقوى قوة', s.forceAr+' ('+s.force+')')+
+      row('درجة الغليان (C)', s.boiling)+'</table>';
+  }catch(e){fail('qout',e);}
+}
+
+function runOrder(){
+  try{
+    var list=val('order').split(',').map(function(s){return s.trim();}).filter(function(s){return s;});
+    var rows=BondType.orderByBoiling(list).map(function(s){
+      return '<tr><td>'+s.name+'</td><td>'+s.forceAr+'</td><td class="num">'+s.boiling+'</td></tr>';
+    }).join('');
+    document.getElementById('oout').innerHTML='<table><tr><th>المادة</th><th>القوة</th><th>الغليان (C)</th></tr>'+rows+'</table>';
+  }catch(e){fail('oout',e);}
+}
+</script>
+</html>

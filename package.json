@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-bond-type",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bond type by Amer Karim: ionic or covalent from the difference in electronegativity, the formula and name two ions make, and the force between molecules",
+  "type": "commonjs",
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
